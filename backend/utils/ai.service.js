@@ -1,4 +1,4 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
 let genAI = null;
 
@@ -6,14 +6,16 @@ export const getGeminiModel = () => {
   if (!genAI) {
     const API_KEY = process.env.GEMINI_API_KEY;
     if (!API_KEY) {
-      console.error('❌ GEMINI_API_KEY NOT FOUND in process.env at runtime!');
+      console.error("❌ GEMINI_API_KEY NOT FOUND in process.env at runtime!");
     } else {
-      console.log(`✅ GEMINI_API_KEY loaded successfully (length: ${API_KEY.length})`);
+      console.log(
+        `✅ GEMINI_API_KEY loaded successfully (length: ${API_KEY.length})`,
+      );
     }
     genAI = new GoogleGenerativeAI(API_KEY);
   }
   // Use gemini-3-flash-preview (available via v1beta API)
-  return genAI.getGenerativeModel({ model: 'gemini-3-flash-preview' });
+  return genAI.getGenerativeModel({ model: "gemini-3-flash-preview" });
 };
 
 export const generateContent = async (prompt) => {
@@ -23,9 +25,11 @@ export const generateContent = async (prompt) => {
     const response = await result.response;
     return response.text();
   } catch (error) {
-    console.error('Gemini API Error details:', error);
-    if (error.message.includes('API key not valid')) {
-      throw new Error('Google rejected the API key. Please double check your GEMINI_API_KEY in .env');
+    console.error("Gemini API Error details:", error);
+    if (error.message.includes("API key not valid")) {
+      throw new Error(
+        "Google rejected the API key. Please double check your GEMINI_API_KEY in .env",
+      );
     }
     throw new Error(`AI Service Error: ${error.message}`);
   }
@@ -53,10 +57,10 @@ Only return the JSON array, no other text.`;
     if (jsonMatch) {
       return JSON.parse(jsonMatch[0]);
     }
-    throw new Error('Invalid response format from AI');
+    throw new Error("Invalid response format from AI");
   } catch (error) {
-    console.error('Flashcard generation error:', error);
-    throw new Error('Failed to generate flashcards');
+    console.error("Flashcard generation error:", error);
+    throw new Error("Failed to generate flashcards");
   }
 };
 
@@ -85,10 +89,10 @@ Only return the JSON array, no other text.`;
     if (jsonMatch) {
       return JSON.parse(jsonMatch[0]);
     }
-    throw new Error('Invalid response format from AI');
+    throw new Error("Invalid response format from AI");
   } catch (error) {
-    console.error('Quiz generation error:', error);
-    throw new Error('Failed to generate quiz');
+    console.error("Quiz generation error:", error);
+    throw new Error("Failed to generate quiz");
   }
 };
 
@@ -103,8 +107,8 @@ Provide the summary in a well-structured format with bullet points.`;
   try {
     return await generateContent(prompt);
   } catch (error) {
-    console.error('Summary generation error:', error);
-    throw new Error('Failed to generate summary');
+    console.error("Summary generation error:", error);
+    throw new Error("Failed to generate summary");
   }
 };
 
@@ -121,8 +125,8 @@ Provide a clear, educational explanation.`;
   try {
     return await generateContent(prompt);
   } catch (error) {
-    console.error('Concept explanation error:', error);
-    throw new Error('Failed to explain concept');
+    console.error("Concept explanation error:", error);
+    throw new Error("Failed to explain concept");
   }
 };
 
@@ -131,7 +135,7 @@ export const chatWithDocument = async (text, message, chatHistory = []) => {
 
 Document: ${text.substring(0, 15000)}
 
-${chatHistory.length > 0 ? 'Previous conversation:\n' + chatHistory.map(m => `${m.role}: ${m.content}`).join('\n') + '\n' : ''}
+${chatHistory.length > 0 ? "Previous conversation:\n" + chatHistory.map((m) => `${m.role}: ${m.content}`).join("\n") + "\n" : ""}
 
 User question: ${message}
 
@@ -140,7 +144,7 @@ Provide a helpful, accurate answer based on the document content.`;
   try {
     return await generateContent(prompt);
   } catch (error) {
-    console.error('Chat error:', error);
-    throw new Error('Failed to process chat message');
+    console.error("Chat error:", error);
+    throw new Error("Failed to process chat message");
   }
 };

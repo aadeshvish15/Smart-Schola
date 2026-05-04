@@ -1,14 +1,14 @@
-import Document from '../models/Document.model.js';
-import Flashcard from '../models/Flashcard.model.js';
-import Quiz from '../models/Quiz.model.js';
-import ChatHistory from '../models/ChatHistory.model.js';
+import Document from "../models/Document.model.js";
+import Flashcard from "../models/Flashcard.model.js";
+import Quiz from "../models/Quiz.model.js";
+import ChatHistory from "../models/ChatHistory.model.js";
 import {
   generateFlashcardsWithAI,
   generateQuizWithAI,
   generateSummaryWithAI,
   explainConceptWithAI,
-  chatWithDocument
-} from '../utils/ai.service.js';
+  chatWithDocument,
+} from "../utils/ai.service.js";
 
 // @desc    Generate flashcards from document
 // @route   POST /api/ai/generate-flashcards
@@ -20,47 +20,50 @@ export const generateFlashcards = async (req, res) => {
     if (!documentId) {
       return res.status(400).json({
         success: false,
-        message: 'Document ID is required'
+        message: "Document ID is required",
       });
     }
 
     // Get document
     const document = await Document.findOne({
       _id: documentId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!document) {
       return res.status(404).json({
         success: false,
-        message: 'Document not found'
+        message: "Document not found",
       });
     }
 
     // Generate flashcards using AI
-    const flashcardsData = await generateFlashcardsWithAI(document.extractedText, count);
+    const flashcardsData = await generateFlashcardsWithAI(
+      document.extractedText,
+      count,
+    );
 
     // Save flashcards to database
     const flashcards = await Flashcard.insertMany(
-      flashcardsData.map(fc => ({
+      flashcardsData.map((fc) => ({
         user: req.user._id,
         document: documentId,
         front: fc.front,
-        back: fc.back
-      }))
+        back: fc.back,
+      })),
     );
 
     res.json({
       success: true,
-      message: 'Flashcards generated successfully',
+      message: "Flashcards generated successfully",
       count: flashcards.length,
-      data: flashcards
+      data: flashcards,
     });
   } catch (error) {
-    console.error('Generate flashcards error:', error);
+    console.error("Generate flashcards error:", error);
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to generate flashcards'
+      message: error.message || "Failed to generate flashcards",
     });
   }
 };
@@ -75,20 +78,20 @@ export const generateQuiz = async (req, res) => {
     if (!documentId) {
       return res.status(400).json({
         success: false,
-        message: 'Document ID is required'
+        message: "Document ID is required",
       });
     }
 
     // Get document
     const document = await Document.findOne({
       _id: documentId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!document) {
       return res.status(404).json({
         success: false,
-        message: 'Document not found'
+        message: "Document not found",
       });
     }
 
@@ -100,19 +103,19 @@ export const generateQuiz = async (req, res) => {
       user: req.user._id,
       document: documentId,
       title: `Quiz for ${document.originalName}`,
-      questions: quizData
+      questions: quizData,
     });
 
     res.json({
       success: true,
-      message: 'Quiz generated successfully',
-      data: quiz
+      message: "Quiz generated successfully",
+      data: quiz,
     });
   } catch (error) {
-    console.error('Generate quiz error:', error);
+    console.error("Generate quiz error:", error);
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to generate quiz'
+      message: error.message || "Failed to generate quiz",
     });
   }
 };
@@ -127,20 +130,20 @@ export const generateSummary = async (req, res) => {
     if (!documentId) {
       return res.status(400).json({
         success: false,
-        message: 'Document ID is required'
+        message: "Document ID is required",
       });
     }
 
     // Get document
     const document = await Document.findOne({
       _id: documentId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!document) {
       return res.status(404).json({
         success: false,
-        message: 'Document not found'
+        message: "Document not found",
       });
     }
 
@@ -149,14 +152,14 @@ export const generateSummary = async (req, res) => {
 
     res.json({
       success: true,
-      message: 'Summary generated successfully',
-      data: { summary }
+      message: "Summary generated successfully",
+      data: { summary },
     });
   } catch (error) {
-    console.error('Generate summary error:', error);
+    console.error("Generate summary error:", error);
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to generate summary'
+      message: error.message || "Failed to generate summary",
     });
   }
 };
@@ -171,36 +174,39 @@ export const explainConcept = async (req, res) => {
     if (!documentId || !concept) {
       return res.status(400).json({
         success: false,
-        message: 'Document ID and concept are required'
+        message: "Document ID and concept are required",
       });
     }
 
     // Get document
     const document = await Document.findOne({
       _id: documentId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!document) {
       return res.status(404).json({
         success: false,
-        message: 'Document not found'
+        message: "Document not found",
       });
     }
 
     // Explain concept using AI
-    const explanation = await explainConceptWithAI(document.extractedText, concept);
+    const explanation = await explainConceptWithAI(
+      document.extractedText,
+      concept,
+    );
 
     res.json({
       success: true,
-      message: 'Concept explained successfully',
-      data: { explanation }
+      message: "Concept explained successfully",
+      data: { explanation },
     });
   } catch (error) {
-    console.error('Explain concept error:', error);
+    console.error("Explain concept error:", error);
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to explain concept'
+      message: error.message || "Failed to explain concept",
     });
   }
 };
@@ -215,20 +221,20 @@ export const chat = async (req, res) => {
     if (!documentId || !message) {
       return res.status(400).json({
         success: false,
-        message: 'Document ID and message are required'
+        message: "Document ID and message are required",
       });
     }
 
     // Get document
     const document = await Document.findOne({
       _id: documentId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!document) {
       return res.status(404).json({
         success: false,
-        message: 'Document not found'
+        message: "Document not found",
       });
     }
 
@@ -239,7 +245,7 @@ export const chat = async (req, res) => {
     if (chatId) {
       chatHistory = await ChatHistory.findOne({
         _id: chatId,
-        user: req.user._id
+        user: req.user._id,
       });
 
       if (chatHistory) {
@@ -251,46 +257,46 @@ export const chat = async (req, res) => {
       chatHistory = await ChatHistory.create({
         user: req.user._id,
         document: documentId,
-        title: message.substring(0, 50) + (message.length > 50 ? '...' : ''),
-        messages: []
+        title: message.substring(0, 50) + (message.length > 50 ? "..." : ""),
+        messages: [],
       });
     }
 
     // Add user message to history
     chatHistory.messages.push({
-      role: 'user',
-      content: message
+      role: "user",
+      content: message,
     });
 
     // Get AI response
     const aiResponse = await chatWithDocument(
       document.extractedText,
       message,
-      previousMessages
+      previousMessages,
     );
 
     // Add AI response to history
     chatHistory.messages.push({
-      role: 'assistant',
-      content: aiResponse
+      role: "assistant",
+      content: aiResponse,
     });
 
     await chatHistory.save();
 
     res.json({
       success: true,
-      message: 'Chat response generated successfully',
+      message: "Chat response generated successfully",
       data: {
         chatId: chatHistory._id,
         userMessage: message,
-        aiResponse
-      }
+        aiResponse,
+      },
     });
   } catch (error) {
-    console.error('Chat error:', error);
+    console.error("Chat error:", error);
     res.status(500).json({
       success: false,
-      message: error.message || 'Failed to process chat message'
+      message: error.message || "Failed to process chat message",
     });
   }
 };
@@ -304,19 +310,19 @@ export const getChatHistory = async (req, res) => {
 
     const chats = await ChatHistory.find({
       document: documentId,
-      user: req.user._id
+      user: req.user._id,
     }).sort({ updatedAt: -1 });
 
     res.json({
       success: true,
       count: chats.length,
-      data: chats
+      data: chats,
     });
   } catch (error) {
-    console.error('Get chat history error:', error);
+    console.error("Get chat history error:", error);
     res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: "Server error",
     });
   }
 };
@@ -330,25 +336,25 @@ export const getChat = async (req, res) => {
 
     const chat = await ChatHistory.findOne({
       _id: chatId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!chat) {
       return res.status(404).json({
         success: false,
-        message: 'Chat not found'
+        message: "Chat not found",
       });
     }
 
     res.json({
       success: true,
-      data: chat
+      data: chat,
     });
   } catch (error) {
-    console.error('Get chat error:', error);
+    console.error("Get chat error:", error);
     res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: "Server error",
     });
   }
 };
@@ -362,25 +368,25 @@ export const deleteChat = async (req, res) => {
 
     const chat = await ChatHistory.findOneAndDelete({
       _id: chatId,
-      user: req.user._id
+      user: req.user._id,
     });
 
     if (!chat) {
       return res.status(404).json({
         success: false,
-        message: 'Chat not found'
+        message: "Chat not found",
       });
     }
 
     res.json({
       success: true,
-      message: 'Chat deleted successfully'
+      message: "Chat deleted successfully",
     });
   } catch (error) {
-    console.error('Delete chat error:', error);
+    console.error("Delete chat error:", error);
     res.status(500).json({
       success: false,
-      message: 'Server error'
+      message: "Server error",
     });
   }
 };
